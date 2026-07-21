@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FLOWCAST — Traffic Flow Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1520;
+    --panel:#161F2C;
+    --panel-2:#1C2733;
+    --line:#2A3644;
+    --text:#E9EEF2;
+    --text-dim:#93A2B3;
+    --amber:#FFB020;
+    --green:#3ED598;
+    --red:#FF5E62;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{ font-family:'Space Grotesk', sans-serif; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* background road texture */
+  .road-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,176,32,0.06), transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(62,213,152,0.05), transparent 45%);
+  }
+
+  /* NAV */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,21,32,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1180px; margin:0 auto;
+  }
+  .logo{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; letter-spacing:0.3px; }
+  .logo .dot{ width:10px; height:10px; border-radius:50%; background:var(--amber); box-shadow:0 0 10px var(--amber); }
+  .nav-links{ display:flex; gap:32px; font-size:14px; color:var(--text-dim); }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-actions{ display:flex; gap:12px; align-items:center; }
+  .btn{
+    font-family:'Inter', sans-serif; font-size:14px; font-weight:600;
+    padding:9px 18px; border-radius:8px; border:1px solid transparent;
+    cursor:pointer; transition:all .15s ease; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-ghost{ color:var(--text); border-color:var(--line); background:transparent; }
+  .btn-ghost:hover{ border-color:var(--text-dim); }
+  .btn-solid{ background:var(--amber); color:#161005; }
+  .btn-solid:hover{ background:#ffc451; }
+
+  @media (max-width:760px){ .nav-links{ display:none; } }
+
+  /* HERO */
+  .hero{ position:relative; padding:88px 32px 60px; overflow:hidden; }
+  .hero-inner{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.1fr 0.9fr; gap:56px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--green);
+    background:rgba(62,213,152,0.08); border:1px solid rgba(62,213,152,0.25);
+    padding:6px 12px; border-radius:100px; margin-bottom:22px;
+  }
+  .eyebrow .pulse{ width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+
+  .hero h1{ font-size:52px; font-weight:600; line-height:1.08; letter-spacing:-0.5px; }
+  .hero h1 .accent{ color:var(--amber); }
+  .hero p.lead{ margin-top:20px; color:var(--text-dim); font-size:17px; max-width:480px; }
+  .hero-cta{ margin-top:34px; display:flex; gap:14px; }
+  .btn-lg{ padding:13px 24px; font-size:15px; border-radius:9px; }
+
+  /* signature: animated lane visualization */
+  .lane-viz{
+    position:relative; background:linear-gradient(180deg,#141B26,#10161F);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; height:340px; overflow:hidden;
+  }
+  .lane-viz .viz-label{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-dim); display:flex; justify-content:space-between; margin-bottom:14px;}
+  .lane-viz .viz-label .live{ color:var(--green); }
+  .lanes{ position:relative; height:270px; border-radius:8px; overflow:hidden; background:#0C1119; }
+  .lane{ position:absolute; left:0; right:0; height:33.33%; border-bottom:2px dashed rgba(255,255,255,0.08); }
+  .lane:last-child{ border-bottom:none; }
+  .car{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:26px; height:9px; border-radius:3px;
+    animation:drive linear infinite;
+  }
+  @keyframes drive{ from{ left:-40px; } to{ left:110%; } }
+  .flow-readout{
+    position:absolute; bottom:14px; right:14px; left:14px;
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-dim);
+    background:rgba(14,21,32,0.7); padding:8px 12px; border-radius:6px; border:1px solid var(--line);
+  }
+  .flow-readout b{ color:var(--amber); font-weight:700; }
+
+  @media (max-width:900px){
+    .hero-inner{ grid-template-columns:1fr; }
+    .hero h1{ font-size:38px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .car, .eyebrow .pulse{ animation:none; }
+  }
+
+  /* STATS STRIP */
+  .stats{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .stats-inner{
+    max-width:1180px; margin:0 auto; padding:28px 32px;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+  }
+  .stat b{ display:block; font-family:'JetBrains Mono',monospace; font-size:26px; color:var(--text); }
+  .stat span{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.6px; }
+  .stat.up b{ color:var(--green); }
+  .stat.down b{ color:var(--red); }
+  @media (max-width:700px){ .stats-inner{ grid-template-columns:repeat(2,1fr); } }
+
+  /* PREDICTION HUB */
+  .hub{ padding:96px 32px; }
+  .hub-head{ max-width:600px; margin-bottom:52px; }
+  .hub-head .eyebrow{ color:var(--amber); border-color:rgba(255,176,32,0.25); background:rgba(255,176,32,0.08); }
+  .hub-head .eyebrow .pulse{ background:var(--amber); }
+  .hub-head h2{ font-size:34px; font-weight:600; margin-top:4px; }
+  .hub-head p{ color:var(--text-dim); margin-top:12px; }
+
+  .card-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  @media (max-width:980px){ .card-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .card-grid{ grid-template-columns:1fr; } }
+
+  .pcard{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 22px; transition:transform .18s ease, border-color .18s ease;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .pcard:hover{ transform:translateY(-4px); border-color:var(--amber); }
+  .icon-wrap{
+    width:46px; height:46px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--panel-2); border:1px solid var(--line);
+  }
+  .icon-wrap svg{ width:24px; height:24px; }
+  .pcard h3{ font-size:16px; font-weight:600; }
+  .pcard p{ font-size:13.5px; color:var(--text-dim); flex-grow:1; }
+  .pcard .go{ font-size:13px; font-weight:600; color:var(--amber); display:flex; align-items:center; gap:6px; }
+  .pcard .go svg{ width:14px; height:14px; transition:transform .15s ease; }
+  .pcard:hover .go svg{ transform:translateX(3px); }
+
+  /* FOOTER */
+  footer{ border-top:1px solid var(--line); padding:28px 32px; }
+  .footer-inner{ max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:var(--text-dim); font-size:13px; }
+
+  /* MODAL */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(8,11,16,0.72); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    width:100%; max-width:380px; padding:30px 28px; position:relative;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim);
+    cursor:pointer; font-size:18px; line-height:1;
+  }
+  .modal-tabs{ display:flex; gap:4px; background:var(--panel-2); border-radius:9px; padding:4px; margin-bottom:22px; }
+  .modal-tab{
+    flex:1; text-align:center; padding:8px; border-radius:7px; font-size:13px; font-weight:600;
+    cursor:pointer; color:var(--text-dim);
+  }
+  .modal-tab.active{ background:var(--amber); color:#161005; }
+  .modal h2{ font-size:20px; margin-bottom:4px; }
+  .modal .sub{ font-size:13px; color:var(--text-dim); margin-bottom:22px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:6px; }
+  .field input{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--text); font-size:14px; font-family:inherit;
+  }
+  .field input:focus{ outline:2px solid var(--amber); outline-offset:1px; border-color:transparent; }
+  .modal .btn-solid{ width:100%; justify-content:center; margin-top:6px; }
+  .modal-foot{ text-align:center; font-size:12.5px; color:var(--text-dim); margin-top:16px; }
+</style>
+</head>
+<body>
+
+<div class="road-bg"></div>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span> FLOWCAST</div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="pr">Predictions</a>
+      <a href="#stats">Live Data</a>
+      <a href="#about">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openModal('login')">Log in</button>
+      <button class="btn btn-solid" onclick="openModal('signup')">Sign up</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow"><span class="pulse"></span> MODEL LIVE · UPDATED EVERY 5 MIN</div>
+      <h1>Know the road<br>before you're <span class="accent">on it.</span></h1>
+      <p class="lead">FLOWCAST predicts congestion, speed, and incident risk up to 60 minutes ahead, using live sensor data and historical patterns across your network.</p>
+      <div class="hero-cta">
+        <a href="#predictions" class="btn btn-solid btn-lg">Open Prediction Hub</a>
+        <button class="btn btn-ghost btn-lg" onclick="openModal('signup')">Create free account</button>
+      </div>
+    </div>
+
+    <div class="lane-viz">
+      <div class="viz-label"><span>SECTOR 12 · MG ROAD</span><span class="live">● LIVE</span></div>
+      <div class="lanes" id="lanes"></div>
+      <div class="flow-readout">
+        <span>Avg speed <b>38 km/h</b></span>
+        <span>Density <b>Moderate</b></span>
+        <span>Forecast (15m) <b>↓ Slowing</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" id="stats">
+  <div class="stats-inner">
+    <div class="stat"><b>1,204</b><span>Active sensors</span></div>
+    <div class="stat up"><b>94.2%</b><span>Prediction accuracy</span></div>
+    <div class="stat down"><b>18 min</b><span>Avg delay, city core</span></div>
+    <div class="stat"><b>62</b><span>Corridors monitored</span></div>
+  </div>
+</section>
+
+<section class="hub" id="predictions">
+  <div class="hub-head">
+    <div class="eyebrow"><span class="pulse"></span> PREDICTION HUB</div>
+    <h2>Four ways to see ahead</h2>
+    <p>Pick a view based on what you're deciding: which route to take, when congestion will build, where risk is rising, or how a corridor behaves over time.</p>
+  </div>
+
+  <div class="card-grid">
+
+    <a class="pcard" href="#route-flow">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19c3-5 4-9 8-9s5 4 8 9"/>
+          <circle cx="4" cy="19" r="1.6" fill="#FFB020" stroke="none"/>
+          <circle cx="20" cy="19" r="1.6" fill="#FFB020" stroke="none"/>
+          <path d="M12 4v3" stroke-dasharray="2 2"/>
+        </svg>
+      </div>
+      <h3>Route Flow Prediction</h3>
+      <p>Forecast travel time and speed along any route, minute by minute, before you set out.</p>
+      <span class="go">Open predictor <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="pcard" href="#congestion-forecast">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3ED598" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="9" width="4" height="9" />
+          <rect x="10" y="5" width="4" height="13" />
+          <rect x="17" y="12" width="4" height="6" />
+          <path d="M3 5l6 2 5-3 7 3" stroke-dasharray="1 3"/>
+        </svg>
+      </div>
+      <h3>Congestion Forecast</h3>
+      <p>See where density is expected to build over the next hour across every monitored corridor.</p>
+      <span class="go">Open forecast <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="pcard" href="#incident-risk">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF5E62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l9 16H3L12 3z"/>
+          <path d="M12 10v4"/>
+          <circle cx="12" cy="17" r="0.6" fill="#FF5E62" stroke="none"/>
+        </svg>
+      </div>
+      <h3>Incident Risk</h3>
+      <p>Identify segments with elevated risk of stalls, slowdowns, or collisions before they happen.</p>
+      <span class="go">Open risk map <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="pcard" href="#historical-trends">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#93A2B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4v16h16"/>
+          <path d="M7 15l4-5 3 3 5-7"/>
+        </svg>
+      </div>
+      <h3>Historical Trends</h3>
+      <p>Compare current forecasts against months of past flow data to spot recurring patterns.</p>
+      <span class="go">Open trends <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+  </div>
+</section>
+
+<footer id="about">
+  <div class="footer-inner">
+    <span>© 2026 FLOWCAST — Traffic Flow Prediction</span>
+    <span class="mono">SYS.STATUS: OPERATIONAL</span>
+  </div>
+</footer>
+
+<!-- LOGIN / SIGNUP MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tabs">
+      <div class="modal-tab" id="tabLogin" onclick="switchTab('login')">Log in</div>
+      <div class="modal-tab" id="tabSignup" onclick="switchTab('signup')">Sign up</div>
+    </div>
+
+    <div id="loginForm">
+      <h2>Welcome back</h2>
+      <div class="sub">Log in to view live predictions for your saved routes.</div>
+      <div class="field"><label for="li-email">Email</label><input id="li-email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="li-pass">Password</label><input id="li-pass" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-solid" onclick="alert('This is a demo form — no account was created.')">Log in</button>
+      <div class="modal-foot">No account yet? <a href="#" style="color:var(--amber)" onclick="switchTab('signup');return false;">Sign up</a></div>
+    </div>
+
+    <div id="signupForm" style="display:none;">
+      <h2>Create your account</h2>
+      <div class="sub">Track corridors and get alerts before congestion builds.</div>
+      <div class="field"><label for="su-name">Name</label><input id="su-name" type="text" placeholder="Your name"></div>
+      <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="su-pass">Password</label><input id="su-pass" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-solid" onclick="alert('This is a demo form — no account was created.')">Create account</button>
+      <div class="modal-foot">Already have an account? <a href="#" style="color:var(--amber)" onclick="switchTab('login');return false;">Log in</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // build animated lanes with cars
+  const lanes = document.getElementById('lanes');
+  const laneCount = 3;
+  const colors = ['#FFB020', '#3ED598', '#E9EEF2', '#FF5E62'];
+  for(let i=0;i<laneCount;i++){
+    const lane = document.createElement('div');
+    lane.className = 'lane';
+    lane.style.top = (i * 33.33) + '%';
+    lanes.appendChild(lane);
+  }
+  const carCount = 9;
+  for(let i=0;i<carCount;i++){
+    const car = document.createElement('div');
+    car.className = 'car';
+    const laneIdx = i % laneCount;
+    car.style.top = (laneIdx * 33.33 + 16.5) + '%';
+    car.style.background = colors[i % colors.length];
+    car.style.animationDuration = (4 + Math.random()*3.5) + 's';
+    car.style.animationDelay = (-Math.random()*6) + 's';
+    lanes.appendChild(car);
+  }
+
+  // modal logic
+  const backdrop = document.getElementById('modalBackdrop');
+  function openModal(tab){
+    backdrop.classList.add('open');
+    switchTab(tab);
+  }
+  function closeModal(){ backdrop.classList.remove('open'); }
+  function switchTab(tab){
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+    document.getElementById('signupForm').style.display = isLogin ? 'none' : 'block';
+    document.getElementById('tabLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+  }
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
