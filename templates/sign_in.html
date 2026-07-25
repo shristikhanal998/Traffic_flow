@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlowCast — Create account</title>
+<title>FlowCast — Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -88,33 +88,29 @@
     margin:0;
   }
 
-  .checklist{
-    list-style:none;
-    margin:0;
-    padding:0;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
+  .readouts{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
     z-index:3;
     border-top:1px solid rgba(245,246,247,0.12);
-    padding-top:22px;
+    padding-top:20px;
   }
-  .checklist li{
-    display:flex;
-    align-items:flex-start;
-    gap:10px;
-    font-size:13.5px;
+  .readout-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
     color:var(--concrete);
-    line-height:1.4;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin:0 0 6px;
   }
-  .checklist svg{
-    flex:none;
-    width:16px;height:16px;
-    margin-top:2px;
-    color:var(--signal-green);
-    stroke:var(--signal-green);
+  .readout-value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:19px;
+    color:var(--paper);
+    margin:0;
   }
-  .checklist strong{color:var(--paper); font-weight:600;}
+  .readout-value .up{color:var(--signal-green);}
 
   /* animated road, top-down perspective */
   .road{
@@ -185,7 +181,7 @@
   }
   .card{
     width:100%;
-    max-width:400px;
+    max-width:380px;
   }
   .card-eyebrow{
     font-family:'JetBrains Mono',monospace;
@@ -204,16 +200,11 @@
   .card p.sub{
     color:var(--concrete);
     font-size:14px;
-    margin:0 0 28px;
+    margin:0 0 32px;
   }
 
-  .field-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-  }
   .field{
-    margin-bottom:16px;
+    margin-bottom:18px;
   }
   .field label{
     display:block;
@@ -265,41 +256,27 @@
   }
   .toggle-visibility svg{width:17px;height:17px; margin:0;}
 
-  .hint{
-    font-size:12px;
-    color:var(--concrete);
-    margin:6px 2px 0;
-  }
-
-  .strength{
+  .row-between{
     display:flex;
-    gap:4px;
-    margin-top:8px;
-  }
-  .strength span{
-    height:3px;
-    flex:1;
-    border-radius:2px;
-    background:var(--paper-2);
-  }
-
-  .terms{
-    display:flex;
-    align-items:flex-start;
-    gap:9px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:26px;
     font-size:13px;
+  }
+  .remember{
+    display:flex;
+    align-items:center;
+    gap:8px;
     color:var(--concrete);
-    margin:6px 0 24px;
-    line-height:1.5;
   }
-  .terms input{
-    accent-color:var(--signal-green);
-    width:15px;height:15px;
-    margin-top:2px;
-    flex:none;
+  .remember input{accent-color:var(--signal-green); width:15px;height:15px;}
+  .forgot{
+    color:var(--ink);
+    text-decoration:none;
+    font-weight:500;
+    border-bottom:1px solid var(--paper-2);
   }
-  .terms a{color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px solid var(--paper-2);}
-  .terms a:hover{border-color:var(--ink);}
+  .forgot:hover{border-color:var(--ink);}
 
   .btn-primary{
     width:100%;
@@ -363,10 +340,10 @@
 
   @media (max-width: 860px){
     body{flex-direction:column;}
-    .road-panel{flex:0 0 auto; min-height:260px; padding:32px 28px;}
+    .road-panel{flex:0 0 auto; min-height:280px; padding:32px 28px;}
     .road-headline{font-size:32px;}
+    .readouts{grid-template-columns:repeat(3,1fr); gap:10px;}
     .form-panel{padding:32px 20px;}
-    .field-row{grid-template-columns:1fr;}
   }
 </style>
 </head>
@@ -382,58 +359,43 @@
       <div class="flow-dot" style="left:calc(50% + 20px); animation-delay:0.4s;"></div>
     </div>
 
-    <div class="brand">
+    <a class="brand" href="index.html" style="text-decoration:none; color:inherit;">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4M16 12h4M10 12h4" stroke="#1B1D1F" stroke-width="2.4" stroke-linecap="round"/></svg>
       </span>
       <span class="brand-name">FlowCast</span>
-    </div>
+    </a>
 
     <div class="road-copy">
       <p class="road-eyebrow">Traffic flow prediction</p>
-      <h1 class="road-headline">Set up your<br>network access.</h1>
-      <p class="road-sub">Create an account to start forecasting congestion across your corridors.</p>
+      <h1 class="road-headline">Know the road<br>before you're on it.</h1>
+      <p class="road-sub">Sign in to monitor live congestion and 60-minute flow forecasts across your network.</p>
     </div>
 
-    <ul class="checklist">
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>Live sensor feeds</strong> from every monitored intersection</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>60-minute forecasts</strong> refreshed every 5 minutes</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>Shareable alerts</strong> for your whole team</span>
-      </li>
-    </ul>
+    <div class="readouts">
+      <div>
+        <p class="readout-label">Sensors live</p>
+        <p class="readout-value">2,148</p>
+      </div>
+      <div>
+        <p class="readout-label">Forecast accuracy</p>
+        <p class="readout-value"><span class="up">94.2%</span></p>
+      </div>
+      <div>
+        <p class="readout-label">Avg. speed</p>
+        <p class="readout-value">42 mph</p>
+      </div>
+    </div>
   </section>
 
-  <!-- RIGHT: sign-up form -->
+  <!-- RIGHT: login form -->
   <section class="form-panel">
     <div class="card">
-      <p class="card-eyebrow">New access request</p>
-      <h1>Create your account</h1>
-      <p class="sub">Takes about a minute. You'll verify your work email next.</p>
+      <p class="card-eyebrow">Checkpoint access</p>
+      <h1>Sign in</h1>
+      <p class="sub">Enter your credentials to reach the prediction dashboard.</p>
 
-      <form id="signup-form" novalidate>
-        <div class="field-row">
-          <div class="field">
-            <label for="first-name">First name</label>
-            <div class="input-wrap">
-              <input id="first-name" name="first-name" type="text" placeholder="Asha" autocomplete="given-name" required>
-            </div>
-          </div>
-          <div class="field">
-            <label for="last-name">Last name</label>
-            <div class="input-wrap">
-              <input id="last-name" name="last-name" type="text" placeholder="Rao" autocomplete="family-name" required>
-            </div>
-          </div>
-        </div>
-
+      <form id="login-form" novalidate>
         <div class="field">
           <label for="email">Work email</label>
           <div class="input-wrap">
@@ -443,34 +405,33 @@
         </div>
 
         <div class="field">
-          <label for="password">Create passcode</label>
+          <label for="password">Passcode</label>
           <div class="input-wrap">
             <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke-width="1.7"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-width="1.7"/></svg>
-            <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+            <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
             <button type="button" class="toggle-visibility" id="toggle-pw" aria-label="Show passcode">
               <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke-width="1.7"/></svg>
             </button>
           </div>
-          <div class="strength" id="strength" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <p class="hint">Use 8+ characters with a number and a symbol.</p>
         </div>
 
-        <label class="terms">
-          <input type="checkbox" name="terms" required>
-          <span>I agree to the <a href="#">terms of service</a> and <a href="#">data policy</a>.</span>
-        </label>
+        <div class="row-between">
+          <label class="remember">
+            <input type="checkbox" name="remember">
+            Remember this device
+          </label>
+          <a href="#" class="forgot">Forgot passcode?</a>
+        </div>
 
         <button type="submit" class="btn-primary">
           <span class="dot" aria-hidden="true"></span>
-          Create account
+          Sign in
         </button>
       </form>
 
       <div class="divider">or</div>
 
-      <p class="footer-note">Already have access? <a href="login.html">Sign in</a></p>
+      <p class="footer-note">No account yet? <a href="signup.html">Request network access</a></p>
     </div>
   </section>
 
@@ -483,24 +444,10 @@
       toggle.setAttribute('aria-label', isHidden ? 'Hide passcode' : 'Show passcode');
     });
 
-    const bars = document.querySelectorAll('#strength span');
-    const colors = ['#EB5757', '#F2C94C', '#F2C94C', '#2ECC71'];
-    pwInput.addEventListener('input', () => {
-      const v = pwInput.value;
-      let score = 0;
-      if (v.length >= 8) score++;
-      if (/[0-9]/.test(v)) score++;
-      if (/[^A-Za-z0-9]/.test(v)) score++;
-      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
-      bars.forEach((bar, i) => {
-        bar.style.background = i < score ? colors[score - 1] : '#ECEDEF';
-      });
-    });
-
-    document.getElementById('signup-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
       // Wire this up to your auth endpoint.
-      console.log('Sign-up submitted');
+      console.log('Sign-in submitted');
     });
   </script>
 </body>
