@@ -6,372 +6,449 @@
 <title>FlowCast — Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
 <style>
-:root{
-  --asphalt:#1B1D1F;
-  --lane:#F2C94C;
-  --signal-green:#2ECC71;
-  --concrete:#8A8F98;
-  --paper:#F5F6F7;
-  --paper-2:#ECEDEF;
-  --ink:#1B1D1F;
-  --radius:12px;
-}
+  :root{
+    --asphalt:#1B1D1F;
+    --asphalt-2:#232629;
+    --lane:#F2C94C;
+    --signal-green:#2ECC71;
+    --signal-red:#EB5757;
+    --concrete:#8A8F98;
+    --paper:#F5F6F7;
+    --paper-2:#ECEDEF;
+    --ink:#1B1D1F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    display:flex;
+    min-height:100vh;
+  }
+  .display{font-family:'Barlow Condensed',sans-serif; letter-spacing:0.01em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
+  /* ---------- LEFT: road panel ---------- */
+  .road-panel{
+    position:relative;
+    flex:0 0 42%;
+    background:var(--asphalt);
+    color:var(--paper);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:48px 44px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    z-index:3;
+  }
+  .brand-mark{
+    width:28px;height:28px;border-radius:6px;
+    background:var(--lane);
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .brand-mark svg{width:16px;height:16px;}
+  .brand-name{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
 
-body{
-  font-family:'Inter',sans-serif;
-  background:var(--paper);
-  color:var(--ink);
-  min-height:100vh;
-  display:flex;
-}
+  .road-copy{ z-index:3; max-width:380px; }
+  .road-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--lane);
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    margin:0 0 14px;
+  }
+  .road-headline{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:600;
+    font-size:44px;
+    line-height:1.05;
+    margin:0 0 16px;
+  }
+  .road-sub{
+    color:var(--concrete);
+    font-size:15px;
+    line-height:1.55;
+    margin:0;
+  }
 
-.left{
-  width:42%;
-  background:var(--asphalt);
-  color:white;
-  padding:50px 40px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  position:relative;
-  overflow:hidden;
-}
+  .readouts{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    z-index:3;
+    border-top:1px solid rgba(245,246,247,0.12);
+    padding-top:20px;
+  }
+  .readout-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--concrete);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin:0 0 6px;
+  }
+  .readout-value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:19px;
+    color:var(--paper);
+    margin:0;
+  }
+  .readout-value .up{color:var(--signal-green);}
 
-.left::before{
-  content:'';
-  position:absolute;
-  left:50%;
-  top:-20%;
-  width:6px;
-  height:140%;
-  background:repeating-linear-gradient(
-    to bottom,
-    var(--lane) 0 28px,
-    transparent 28px 56px
-  );
-  transform:translateX(-50%);
-  opacity:0.9;
-  animation:road 1.2s linear infinite;
-}
+  /* animated road, top-down perspective */
+  .road{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    perspective:400px;
+    overflow:hidden;
+  }
+  .road::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-10%;
+    width:220%;
+    height:160%;
+    background:var(--asphalt-2);
+    transform:translateX(-50%) rotateX(55deg);
+    border-left:2px solid rgba(245,246,247,0.06);
+    border-right:2px solid rgba(245,246,247,0.06);
+  }
+  .lane-line{
+    position:absolute;
+    left:50%;
+    top:-20%;
+    width:6px;
+    height:220%;
+    background:repeating-linear-gradient(
+      to bottom,
+      var(--lane) 0px, var(--lane) 26px,
+      transparent 26px, transparent 56px
+    );
+    transform:translateX(-50%) rotateX(55deg);
+    animation:flow 1.1s linear infinite;
+    opacity:0.85;
+  }
+  .flow-dot{
+    position:absolute;
+    width:5px;height:5px;
+    border-radius:50%;
+    background:var(--signal-green);
+    box-shadow:0 0 8px 1px rgba(46,204,113,0.7);
+    animation:dotflow 2.4s linear infinite;
+    z-index:2;
+  }
+  @keyframes flow{
+    from{background-position-y:0;}
+    to{background-position-y:56px;}
+  }
+  @keyframes dotflow{
+    from{transform:translateY(-10%); opacity:0;}
+    10%{opacity:1;}
+    90%{opacity:1;}
+    to{transform:translateY(115%); opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .lane-line, .flow-dot{ animation:none; }
+  }
 
-@keyframes road{
-  from{background-position-y:0;}
-  to{background-position-y:56px;}
-}
+  /* ---------- RIGHT: form panel ---------- */
+  .form-panel{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 24px;
+    background:var(--paper);
+  }
+  .card{
+    width:100%;
+    max-width:380px;
+  }
+  .card-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--concrete);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin:0 0 8px;
+  }
+  .card h1{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0 0 6px;
+  }
+  .card p.sub{
+    color:var(--concrete);
+    font-size:14px;
+    margin:0 0 32px;
+  }
 
-.brand{
-  position:relative;
-  z-index:2;
-  text-decoration:none;
-  color:white;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
+  .field{
+    margin-bottom:18px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:7px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .input-wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+    background:#fff;
+    border:1.5px solid var(--paper-2);
+    border-radius:var(--radius);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-wrap:focus-within{
+    border-color:var(--ink);
+    box-shadow:0 0 0 3px rgba(27,29,31,0.08);
+  }
+  .input-wrap svg{
+    width:17px;height:17px;
+    margin-left:14px;
+    flex:none;
+    color:var(--concrete);
+    stroke:var(--concrete);
+  }
+  .input-wrap input{
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:12px 12px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    width:100%;
+    color:var(--ink);
+  }
+  .toggle-visibility{
+    background:none;
+    border:none;
+    cursor:pointer;
+    margin-right:10px;
+    padding:4px;
+    display:flex;
+    color:var(--concrete);
+  }
+  .toggle-visibility svg{width:17px;height:17px; margin:0;}
 
-.brand-box{
-  width:28px;
-  height:28px;
-  border-radius:8px;
-  background:var(--lane);
-}
+  .row-between{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:26px;
+    font-size:13px;
+  }
+  .remember{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--concrete);
+  }
+  .remember input{accent-color:var(--signal-green); width:15px;height:15px;}
+  .forgot{
+    color:var(--ink);
+    text-decoration:none;
+    font-weight:500;
+    border-bottom:1px solid var(--paper-2);
+  }
+  .forgot:hover{border-color:var(--ink);}
 
-.brand span{
-  font-family:'Barlow Condensed',sans-serif;
-  font-size:22px;
-  font-weight:700;
-  letter-spacing:1px;
-}
+  .btn-primary{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:var(--radius);
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover{background:#000;}
+  .btn-primary:active{transform:translateY(1px);}
+  .btn-primary:focus-visible{outline:2px solid var(--lane); outline-offset:2px;}
+  .btn-primary .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--signal-green);
+  }
 
-.hero{
-  position:relative;
-  z-index:2;
-  max-width:360px;
-}
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:26px 0;
+    color:var(--concrete);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--paper-2);
+  }
 
-.eyebrow{
-  font-family:'JetBrains Mono',monospace;
-  font-size:12px;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  color:var(--lane);
-  margin-bottom:14px;
-}
+  .footer-note{
+    text-align:center;
+    font-size:13.5px;
+    color:var(--concrete);
+  }
+  .footer-note a{
+    color:var(--ink);
+    font-weight:600;
+    text-decoration:none;
+    border-bottom:1px solid var(--paper-2);
+  }
+  .footer-note a:hover{border-color:var(--ink);}
 
-.hero h1{
-  font-family:'Barlow Condensed',sans-serif;
-  font-size:52px;
-  line-height:1.02;
-  margin-bottom:18px;
-}
+  a:focus-visible, input:focus-visible, button:focus-visible{
+    outline:2px solid var(--lane);
+    outline-offset:2px;
+  }
 
-.hero p{
-  color:#B4B8BE;
-  line-height:1.6;
-  font-size:15px;
-}
-
-.stats{
-  position:relative;
-  z-index:2;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
-  border-top:1px solid rgba(255,255,255,0.12);
-  padding-top:20px;
-}
-
-.stat small{
-  display:block;
-  color:#9AA0A8;
-  font-family:'JetBrains Mono',monospace;
-  font-size:10px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  margin-bottom:6px;
-}
-
-.stat strong{
-  font-size:18px;
-}
-
-.right{
-  flex:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:40px 24px;
-}
-
-.card{
-  width:100%;
-  max-width:390px;
-}
-
-.card .mini{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;
-  color:var(--concrete);
-  letter-spacing:2px;
-  text-transform:uppercase;
-  margin-bottom:10px;
-}
-
-.card h2{
-  font-family:'Barlow Condensed',sans-serif;
-  font-size:34px;
-  margin-bottom:8px;
-}
-
-.card p{
-  color:var(--concrete);
-  margin-bottom:28px;
-  line-height:1.5;
-}
-
-.flash{
-  background:#fff3cd;
-  color:#856404;
-  border:1px solid #ffe69c;
-  padding:12px 14px;
-  border-radius:10px;
-  margin-bottom:18px;
-  font-size:14px;
-}
-
-.field{
-  margin-bottom:18px;
-}
-
-.field label{
-  display:block;
-  margin-bottom:8px;
-  font-size:12px;
-  font-weight:600;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-
-.input{
-  background:white;
-  border:1.5px solid var(--paper-2);
-  border-radius:var(--radius);
-  padding:14px 16px;
-  width:100%;
-  font-size:14px;
-  outline:none;
-  transition:0.2s;
-}
-
-.input:focus{
-  border-color:var(--ink);
-  box-shadow:0 0 0 3px rgba(27,29,31,0.08);
-}
-
-.row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:24px;
-  font-size:13px;
-}
-
-.row label{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:var(--concrete);
-}
-
-.row a{
-  text-decoration:none;
-  color:var(--ink);
-  font-weight:500;
-}
-
-.btn{
-  width:100%;
-  border:none;
-  background:var(--ink);
-  color:white;
-  padding:14px;
-  border-radius:var(--radius);
-  font-size:15px;
-  font-weight:600;
-  cursor:pointer;
-  transition:0.2s;
-}
-
-.btn:hover{
-  background:black;
-}
-
-.divider{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin:26px 0;
-  color:var(--concrete);
-  font-size:12px;
-  text-transform:uppercase;
-}
-
-.divider::before,
-.divider::after{
-  content:'';
-  flex:1;
-  height:1px;
-  background:var(--paper-2);
-}
-
-.footer{
-  text-align:center;
-  font-size:14px;
-  color:var(--concrete);
-}
-
-.footer a{
-  color:var(--ink);
-  text-decoration:none;
-  font-weight:600;
-}
-
-@media(max-width:900px){
-  body{flex-direction:column;}
-  .left{width:100%;min-height:280px;}
-  .hero h1{font-size:40px;}
-}
+  @media (max-width: 860px){
+    body{flex-direction:column;}
+    .road-panel{flex:0 0 auto; min-height:280px; padding:32px 28px;}
+    .road-headline{font-size:32px;}
+    .readouts{grid-template-columns:repeat(3,1fr); gap:10px;}
+    .form-panel{padding:32px 20px;}
+  }
 </style>
 </head>
-
 <body>
 
-<div class="left">
-  <a href="/" class="brand">
-    <div class="brand-box"></div>
-    <span>FlowCast</span>
-  </a>
-
-  <div class="hero">
-    <div class="eyebrow">Traffic flow prediction</div>
-    <h1>Know the road before you're on it.</h1>
-    <p>
-      Sign in to monitor live congestion, explore traffic analytics,
-      and generate 60-minute flow forecasts across your network.
-    </p>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <small>Sensors</small>
-      <strong>2,148</strong>
+  <!-- LEFT: signature road panel -->
+  <section class="road-panel">
+    <div class="road" aria-hidden="true">
+      <div class="lane-line"></div>
+      <div class="flow-dot" style="left:calc(50% - 26px); animation-delay:0s;"></div>
+      <div class="flow-dot" style="left:calc(50% - 26px); animation-delay:0.8s;"></div>
+      <div class="flow-dot" style="left:calc(50% + 20px); animation-delay:1.4s;"></div>
+      <div class="flow-dot" style="left:calc(50% + 20px); animation-delay:0.4s;"></div>
     </div>
-    <div class="stat">
-      <small>Accuracy</small>
-      <strong>94.2%</strong>
+
+    <a class="brand" href="home.html" style="text-decoration:none; color:inherit;">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4M16 12h4M10 12h4" stroke="#1B1D1F" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-name">FlowCast</span>
+    </a>
+
+    <div class="road-copy">
+      <p class="road-eyebrow">Traffic flow prediction</p>
+      <h1 class="road-headline">Know the road<br>before you're on it.</h1>
+      <p class="road-sub">Sign in to monitor live congestion and 60-minute flow forecasts across your network.</p>
     </div>
-    <div class="stat">
-      <small>Speed</small>
-      <strong>42 mph</strong>
-    </div>
-  </div>
-</div>
 
-<div class="right">
-  <div class="card">
-
-    <div class="mini">Checkpoint access</div>
-    <h2>Sign in</h2>
-    <p>Enter your credentials to access the FlowCast prediction dashboard.</p>
-
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        {% for message in messages %}
-          <div class="flash">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <form method="POST" action="/sign-in">
-
-      <div class="field">
-        <label>Email</label>
-        <input class="input" type="email" name="email" placeholder="you@example.com" required>
+    <div class="readouts">
+      <div>
+        <p class="readout-label">Sensors live</p>
+        <p class="readout-value">2,148</p>
       </div>
-
-      <div class="field">
-        <label>Password</label>
-        <input class="input" type="password" name="password" placeholder="••••••••" required>
+      <div>
+        <p class="readout-label">Forecast accuracy</p>
+        <p class="readout-value"><span class="up">94.2%</span></p>
       </div>
-
-      <div class="row">
-        <label>
-          <input type="checkbox"> Remember me
-        </label>
-        <a href="#">Forgot password?</a>
+      <div>
+        <p class="readout-label">Avg. speed</p>
+        <p class="readout-value">42 mph</p>
       </div>
-
-      <button class="btn" type="submit">Sign in</button>
-
-    </form>
-
-    <div class="divider">or</div>
-
-    <div class="footer">
-      Don’t have an account?
-      <a href="/sign-up">Create account</a>
     </div>
+  </section>
 
-  </div>
-</div>
+  <!-- RIGHT: login form -->
+  <section class="form-panel">
+    <div class="card">
+      <p class="card-eyebrow">Checkpoint access</p>
+      <h1>Sign in</h1>
+      <p class="sub">Enter your credentials to reach the prediction dashboard.</p>
 
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Work email</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3z" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 7l9 6 9-6" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <input id="email" name="email" type="email" placeholder="you@cityworks.gov" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Passcode</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke-width="1.7"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-width="1.7"/></svg>
+            <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="toggle-visibility" id="toggle-pw" aria-label="Show passcode">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke-width="1.7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <label class="remember">
+            <input type="checkbox" name="remember">
+            Remember this device
+          </label>
+          <a href="#" class="forgot">Forgot passcode?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span class="dot" aria-hidden="true"></span>
+          Sign in
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <p class="footer-note">No account yet? <a href="sign_up.html">Request network access</a></p>
+    </div>
+  </section>
+
+  <script>
+    const pwInput = document.getElementById('password');
+    const toggle = document.getElementById('toggle-pw');
+    toggle.addEventListener('click', () => {
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+      toggle.setAttribute('aria-label', isHidden ? 'Hide passcode' : 'Show passcode');
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Wire this up to your auth endpoint.
+      console.log('Sign-in submitted');
+    });
+  </script>
 </body>
 </html>

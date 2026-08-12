@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowCast — About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt:#1B1D1F; --asphalt-2:#232629;
+    --lane:#F2C94C; --signal-green:#2ECC71; --signal-amber:#F2A93B; --signal-red:#EB5757; --signal-blue:#5B8DEF;
+    --concrete:#8A8F98; --paper:#F5F6F7; --paper-2:#ECEDEF; --ink:#1B1D1F; --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; font-family:'Inter',sans-serif; color:var(--ink); background:var(--paper);}
+  a{color:inherit;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- NAV ---------- */
+  header{position:sticky; top:0; z-index:50; background:rgba(245,246,247,0.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--paper-2);}
+  nav{display:flex; align-items:center; justify-content:space-between; padding:16px 32px; max-width:1180px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none;}
+  .brand-mark{width:28px;height:28px;border-radius:6px; background:var(--ink); display:flex;align-items:center;justify-content:center; flex:none;}
+  .brand-mark svg{width:16px;height:16px;}
+  .brand-name{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:20px; letter-spacing:0.03em; text-transform:uppercase;}
+  .nav-links{display:flex; align-items:center; gap:28px;}
+  .nav-link{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:500; text-decoration:none; color:var(--ink); padding:6px 2px; border-bottom:2px solid transparent;}
+  .nav-link svg{width:17px;height:17px; stroke:var(--concrete);}
+  .nav-link.active{border-color:var(--lane);}
+  .nav-link:hover{border-color:var(--lane);}
+  .nav-actions{display:flex; align-items:center; gap:10px;}
+  .btn{font-family:'Inter',sans-serif; font-size:13.5px; font-weight:600; padding:9px 16px; border-radius:8px; text-decoration:none; display:inline-flex; align-items:center; gap:7px; border:1.5px solid transparent; cursor:pointer;}
+  .btn-ghost{border-color:var(--paper-2); color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-dark{background:var(--ink); color:var(--paper);}
+  .btn-dark:hover{background:#000;}
+  .btn-dark .dot{width:6px;height:6px;border-radius:50%; background:var(--signal-green);}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative; background:var(--asphalt); color:var(--paper); overflow:hidden; padding:80px 0 56px;}
+  .hero-inner{position:relative; z-index:3; max-width:640px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--lane); text-transform:uppercase; letter-spacing:0.12em; margin:0 0 16px;}
+  .hero h1{font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:48px; line-height:1.06; margin:0 0 16px;}
+  .hero p.sub{color:var(--concrete); font-size:16px; line-height:1.65; margin:0;}
+
+  .lane-line{position:absolute; left:88%; top:-20%; width:6px; height:220%; background:repeating-linear-gradient(to bottom, var(--lane) 0px, var(--lane) 26px, transparent 26px, transparent 56px); transform:translateX(-50%); animation:flow 1.1s linear infinite; opacity:0.5; z-index:1;}
+  .flow-dot{position:absolute; width:5px;height:5px;border-radius:50%; background:var(--signal-green); box-shadow:0 0 8px 1px rgba(46,204,113,0.7); animation:dotflow 2.4s linear infinite; z-index:2;}
+  @keyframes flow{ from{background-position-y:0;} to{background-position-y:56px;} }
+  @keyframes dotflow{ from{transform:translateY(-10%); opacity:0;} 10%{opacity:1;} 90%{opacity:1;} to{transform:translateY(115%); opacity:0;} }
+  @media (prefers-reduced-motion: reduce){ .lane-line, .flow-dot{ animation:none; } }
+
+  /* ---------- SECTIONS ---------- */
+  section.panel{padding:64px 0;}
+  .section-eyebrow{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--concrete); text-transform:uppercase; letter-spacing:0.1em; margin:0 0 8px;}
+  .panel h2{font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:600; margin:0 0 14px;}
+  .panel p.lead{color:var(--concrete); font-size:15px; line-height:1.7; max-width:680px; margin:0 0 8px;}
+
+  /* mission split */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start;}
+
+  /* how it works steps */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:8px;}
+  .step-card{background:#fff; border:1px solid var(--paper-2); border-radius:14px; padding:22px;}
+  .step-num{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--lane); margin:0 0 12px;}
+  .step-icon{width:34px; height:34px; border-radius:8px; background:var(--paper); display:flex; align-items:center; justify-content:center; margin-bottom:14px;}
+  .step-icon svg{width:18px;height:18px; stroke:var(--ink);}
+  .step-card h3{font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:600; margin:0 0 6px;}
+  .step-card p{color:var(--concrete); font-size:13.5px; line-height:1.55; margin:0;}
+
+  /* dataset stat cards */
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:8px;}
+  .stat-card{background:#fff; border:1px solid var(--paper-2); border-radius:14px; padding:22px;}
+  .stat-card .stat-label{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--concrete); text-transform:uppercase; letter-spacing:0.08em; margin:0 0 8px;}
+  .stat-card .stat-value{font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:600; margin:0;}
+  .stat-card .stat-value span{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--concrete); font-weight:400; margin-left:4px;}
+
+  /* thresholds table */
+  .threshold-table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--paper-2); border-radius:14px; overflow:hidden;}
+  .threshold-table th, .threshold-table td{text-align:left; padding:14px 20px; font-size:13.5px;}
+  .threshold-table th{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--concrete); background:var(--paper); font-weight:500;}
+  .threshold-table tr + tr td{border-top:1px solid var(--paper-2);}
+  .badge{display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-weight:600; font-size:12.5px;}
+  .badge .dot{width:7px;height:7px;border-radius:50%; background:currentColor;}
+
+  /* tech stack chips */
+  .chip-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;}
+  .chip{display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--paper-2); border-radius:999px; padding:8px 16px; font-size:13px; font-weight:500;}
+  .chip svg{width:15px;height:15px; stroke:var(--concrete);}
+
+  /* CTA band */
+  .cta-band{background:var(--paper-2); border-radius:16px; padding:44px 40px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;}
+  .cta-band h3{font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:600; margin:0 0 6px;}
+  .cta-band p{color:var(--concrete); font-size:14px; margin:0; max-width:420px;}
+
+  footer{border-top:1px solid var(--paper-2); padding:28px 0; color:var(--concrete); font-size:13px;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+
+  @media (max-width: 900px){
+    .nav-links{display:none;}
+    .hero h1{font-size:34px;}
+    .split{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .stat-grid{grid-template-columns:1fr 1fr;}
+    .threshold-table{overflow-x:auto; display:block;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="index.html" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4M16 12h4M10 12h4" stroke="#F5F6F7" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-name">FlowCast</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+        Home
+      </a>
+      <a class="nav-link" href="predict.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>
+        Predict
+      </a>
+      <a class="nav-link" href="index.html#insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+        Insights
+      </a>
+      <a class="nav-link active" href="about.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        About
+      </a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="login.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" width="15" height="15"><path d="M15 3h4v18h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        Sign in
+      </a>
+      <a class="btn btn-dark" href="signup.html">
+        <span class="dot" aria-hidden="true"></span>
+        Sign up
+      </a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="lane-line"></div>
+  <div class="flow-dot" style="left:88%; animation-delay:0s;"></div>
+  <div class="flow-dot" style="left:88%; animation-delay:1.2s;"></div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow">About FlowCast</p>
+    <h1>Built on real intersection data, not guesswork.</h1>
+    <p class="sub">FlowCast is a traffic flow prediction tool that turns raw vehicle counts into a clear read on congestion — so you know what the road looks like before you're on it.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap split">
+    <div>
+      <p class="section-eyebrow">Mission</p>
+      <h2>Make congestion legible, not just visible</h2>
+      <p class="lead">Most traffic tools show you a red line on a map after you're already stuck in it. FlowCast works the other way: it looks at what's actually moving through an intersection right now — cars, bikes, buses, trucks — and tells you what kind of traffic situation that adds up to, in plain language.</p>
+      <p class="lead">It's built for city planners, traffic engineers, and anyone who wants a fast, data-backed answer instead of a hunch.</p>
+    </div>
+    <div>
+      <p class="section-eyebrow">The dataset</p>
+      <h2>One intersection, every 15 minutes, for a week</h2>
+      <p class="lead">Every number on this site — the charts on the homepage, the thresholds behind the predictor — comes from a single traffic log: 2,976 real observations, logged every 15 minutes across a full week, counting vehicles by type and labeling each interval's congestion level.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="padding-top:0;">
+  <div class="wrap">
+    <p class="section-eyebrow">By the numbers</p>
+    <h2>What's in the dataset</h2>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <p class="stat-label">Total intervals</p>
+        <p class="stat-value">2,976</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Time span</p>
+        <p class="stat-value">7 <span>days</span></p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Vehicles counted</p>
+        <p class="stat-value">~340k <span>total</span></p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Situation labels</p>
+        <p class="stat-value">4 <span>classes</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="padding-top:0;">
+  <div class="wrap">
+    <p class="section-eyebrow">How it works</p>
+    <h2>From vehicle counts to a forecast</h2>
+    <div class="steps">
+      <div class="step-card">
+        <p class="step-num">01</p>
+        <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6"/><rect x="2" y="13" width="20" height="6" rx="1.5"/></svg></span>
+        <h3>Count vehicles</h3>
+        <p>Cars, bikes, buses, and trucks are counted for a 15-minute window at the intersection.</p>
+      </div>
+      <div class="step-card">
+        <p class="step-num">02</p>
+        <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+        <h3>Sum the total</h3>
+        <p>The four counts are added into a single "total flow" number for that window.</p>
+      </div>
+      <div class="step-card">
+        <p class="step-num">03</p>
+        <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+        <h3>Compare to history</h3>
+        <p>That total is checked against thresholds learned from 2,976 real, labeled intervals.</p>
+      </div>
+      <div class="step-card">
+        <p class="step-num">04</p>
+        <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M5 13l4 4L19 7"/></svg></span>
+        <h3>Get a verdict</h3>
+        <p>You get one of four plain-language labels: low, normal, high, or heavy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="padding-top:0;">
+  <div class="wrap">
+    <p class="section-eyebrow">Classification</p>
+    <h2>What each label means</h2>
+    <p class="lead" style="margin-bottom:20px;">Thresholds are derived from the median total flow observed in each labeled category across the dataset.</p>
+    <table class="threshold-table">
+      <thead>
+        <tr><th>Situation</th><th>Total vehicles / 15 min</th><th>Share of observations</th><th>What it means</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge" style="color:#2ECC71; background:#2ECC711A;"><span class="dot"></span>Low</span></td>
+          <td class="mono" style="font-family:'JetBrains Mono',monospace;">&lt; 71</td>
+          <td>10%</td>
+          <td>Free-flowing, no action needed.</td>
+        </tr>
+        <tr>
+          <td><span class="badge" style="color:#5B8DEF; background:#5B8DEF1A;"><span class="dot"></span>Normal</span></td>
+          <td class="mono" style="font-family:'JetBrains Mono',monospace;">71 – 111</td>
+          <td>56%</td>
+          <td>Typical volume for the time of day.</td>
+        </tr>
+        <tr>
+          <td><span class="badge" style="color:#F2A93B; background:#F2A93B1A;"><span class="dot"></span>High</span></td>
+          <td class="mono" style="font-family:'JetBrains Mono',monospace;">112 – 169</td>
+          <td>11%</td>
+          <td>Congestion building; watch signal timing.</td>
+        </tr>
+        <tr>
+          <td><span class="badge" style="color:#EB5757; background:#EB57571A;"><span class="dot"></span>Heavy</span></td>
+          <td class="mono" style="font-family:'JetBrains Mono',monospace;">170+</td>
+          <td>23%</td>
+          <td>Heavy congestion; consider rerouting.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" style="padding-top:0;">
+  <div class="wrap">
+    <p class="section-eyebrow">Under the hood</p>
+    <h2>Built with</h2>
+    <div class="chip-row">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M12 2l9 4.5v9L12 20l-9-4.5v-9L12 2z"/></svg>Flask</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>SQLite</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>pandas</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 4-7"/></svg>Chart.js</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Jinja2</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="padding-top:0;">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h3>See it for yourself</h3>
+        <p>Run the numbers on your own vehicle counts and get an instant congestion read.</p>
+      </div>
+      <a href="predict.html" class="btn btn-dark">
+        <span class="dot" aria-hidden="true"></span>
+        Open the predictor
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>FlowCast — traffic flow prediction</span>
+    <span style="font-family:'JetBrains Mono',monospace;">Dataset: Traffic.csv · 2,976 rows</span>
+  </div>
+</footer>
+
+</body>
+</html>
