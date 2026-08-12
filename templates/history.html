@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction History</title>
+</head>
+<body>
+
+<h1>Prediction History</h1>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Situation</th>
+    </tr>
+
+    {% for r in records %}
+    <tr>
+        <td>{{ r.predicted_at.strftime('%d %b %Y %H:%M') }}</td>
+        <td>{{ r.total }}</td>
+        <td>{{ r.traffic_situation }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="/">Back to Home</a>
+
+</body>
+</html>

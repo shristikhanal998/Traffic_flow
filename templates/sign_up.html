@@ -6,502 +6,377 @@
 <title>FlowCast — Create account</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
 <style>
-  :root{
-    --asphalt:#1B1D1F;
-    --asphalt-2:#232629;
-    --lane:#F2C94C;
-    --signal-green:#2ECC71;
-    --signal-red:#EB5757;
-    --concrete:#8A8F98;
-    --paper:#F5F6F7;
-    --paper-2:#ECEDEF;
-    --ink:#1B1D1F;
-    --radius:10px;
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  body{
-    margin:0;
-    font-family:'Inter',sans-serif;
-    color:var(--ink);
-    background:var(--paper);
-    display:flex;
-    min-height:100vh;
-  }
-  .display{font-family:'Barlow Condensed',sans-serif; letter-spacing:0.01em;}
-  .mono{font-family:'JetBrains Mono',monospace;}
+:root{
+  --asphalt:#1B1D1F;
+  --lane:#F2C94C;
+  --signal-green:#2ECC71;
+  --concrete:#8A8F98;
+  --paper:#F5F6F7;
+  --paper-2:#ECEDEF;
+  --ink:#1B1D1F;
+  --radius:12px;
+}
 
-  /* ---------- LEFT: road panel ---------- */
-  .road-panel{
-    position:relative;
-    flex:0 0 42%;
-    background:var(--asphalt);
-    color:var(--paper);
-    overflow:hidden;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    padding:48px 44px;
-  }
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    z-index:3;
-  }
-  .brand-mark{
-    width:28px;height:28px;border-radius:6px;
-    background:var(--lane);
-    display:flex;align-items:center;justify-content:center;
-    flex:none;
-  }
-  .brand-mark svg{width:16px;height:16px;}
-  .brand-name{
-    font-family:'Barlow Condensed',sans-serif;
-    font-weight:700;
-    font-size:20px;
-    letter-spacing:0.04em;
-    text-transform:uppercase;
-  }
+*{margin:0;padding:0;box-sizing:border-box;}
 
-  .road-copy{ z-index:3; max-width:380px; }
-  .road-eyebrow{
-    font-family:'JetBrains Mono',monospace;
-    font-size:12px;
-    color:var(--lane);
-    text-transform:uppercase;
-    letter-spacing:0.12em;
-    margin:0 0 14px;
-  }
-  .road-headline{
-    font-family:'Barlow Condensed',sans-serif;
-    font-weight:600;
-    font-size:44px;
-    line-height:1.05;
-    margin:0 0 16px;
-  }
-  .road-sub{
-    color:var(--concrete);
-    font-size:15px;
-    line-height:1.55;
-    margin:0;
-  }
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+}
 
-  .checklist{
-    list-style:none;
-    margin:0;
-    padding:0;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    z-index:3;
-    border-top:1px solid rgba(245,246,247,0.12);
-    padding-top:22px;
-  }
-  .checklist li{
-    display:flex;
-    align-items:flex-start;
-    gap:10px;
-    font-size:13.5px;
-    color:var(--concrete);
-    line-height:1.4;
-  }
-  .checklist svg{
-    flex:none;
-    width:16px;height:16px;
-    margin-top:2px;
-    color:var(--signal-green);
-    stroke:var(--signal-green);
-  }
-  .checklist strong{color:var(--paper); font-weight:600;}
+.left{
+  width:42%;
+  background:var(--asphalt);
+  color:white;
+  padding:50px 40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+}
 
-  /* animated road, top-down perspective */
-  .road{
-    position:absolute;
-    inset:0;
-    z-index:1;
-    perspective:400px;
-    overflow:hidden;
-  }
-  .road::before{
-    content:"";
-    position:absolute;
-    left:50%;
-    bottom:-10%;
-    width:220%;
-    height:160%;
-    background:var(--asphalt-2);
-    transform:translateX(-50%) rotateX(55deg);
-    border-left:2px solid rgba(245,246,247,0.06);
-    border-right:2px solid rgba(245,246,247,0.06);
-  }
-  .lane-line{
-    position:absolute;
-    left:50%;
-    top:-20%;
-    width:6px;
-    height:220%;
-    background:repeating-linear-gradient(
-      to bottom,
-      var(--lane) 0px, var(--lane) 26px,
-      transparent 26px, transparent 56px
-    );
-    transform:translateX(-50%) rotateX(55deg);
-    animation:flow 1.1s linear infinite;
-    opacity:0.85;
-  }
-  .flow-dot{
-    position:absolute;
-    width:5px;height:5px;
-    border-radius:50%;
-    background:var(--signal-green);
-    box-shadow:0 0 8px 1px rgba(46,204,113,0.7);
-    animation:dotflow 2.4s linear infinite;
-    z-index:2;
-  }
-  @keyframes flow{
-    from{background-position-y:0;}
-    to{background-position-y:56px;}
-  }
-  @keyframes dotflow{
-    from{transform:translateY(-10%); opacity:0;}
-    10%{opacity:1;}
-    90%{opacity:1;}
-    to{transform:translateY(115%); opacity:0;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .lane-line, .flow-dot{ animation:none; }
-  }
+.left::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:-20%;
+  width:6px;
+  height:140%;
+  background:repeating-linear-gradient(
+    to bottom,
+    var(--lane) 0 28px,
+    transparent 28px 56px
+  );
+  transform:translateX(-50%);
+  opacity:0.9;
+  animation:road 1.2s linear infinite;
+}
 
-  /* ---------- RIGHT: form panel ---------- */
-  .form-panel{
-    flex:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:40px 24px;
-    background:var(--paper);
-  }
-  .card{
-    width:100%;
-    max-width:400px;
-  }
-  .card-eyebrow{
-    font-family:'JetBrains Mono',monospace;
-    font-size:11px;
-    color:var(--concrete);
-    text-transform:uppercase;
-    letter-spacing:0.1em;
-    margin:0 0 8px;
-  }
-  .card h1{
-    font-family:'Barlow Condensed',sans-serif;
-    font-weight:600;
-    font-size:32px;
-    margin:0 0 6px;
-  }
-  .card p.sub{
-    color:var(--concrete);
-    font-size:14px;
-    margin:0 0 28px;
-  }
+@keyframes road{
+  from{background-position-y:0;}
+  to{background-position-y:56px;}
+}
 
-  .field-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-  }
-  .field{
-    margin-bottom:16px;
-  }
-  .field label{
-    display:block;
-    font-size:12px;
-    font-weight:600;
-    color:var(--ink);
-    margin-bottom:7px;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-  }
-  .input-wrap{
-    position:relative;
-    display:flex;
-    align-items:center;
-    background:#fff;
-    border:1.5px solid var(--paper-2);
-    border-radius:var(--radius);
-    transition:border-color .15s ease, box-shadow .15s ease;
-  }
-  .input-wrap:focus-within{
-    border-color:var(--ink);
-    box-shadow:0 0 0 3px rgba(27,29,31,0.08);
-  }
-  .input-wrap svg{
-    width:17px;height:17px;
-    margin-left:14px;
-    flex:none;
-    color:var(--concrete);
-    stroke:var(--concrete);
-  }
-  .input-wrap input{
-    border:none;
-    outline:none;
-    background:transparent;
-    padding:12px 12px;
-    font-family:'Inter',sans-serif;
-    font-size:14px;
-    width:100%;
-    color:var(--ink);
-  }
-  .toggle-visibility{
-    background:none;
-    border:none;
-    cursor:pointer;
-    margin-right:10px;
-    padding:4px;
-    display:flex;
-    color:var(--concrete);
-  }
-  .toggle-visibility svg{width:17px;height:17px; margin:0;}
+.brand{
+  position:relative;
+  z-index:2;
+  text-decoration:none;
+  color:white;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
 
-  .hint{
-    font-size:12px;
-    color:var(--concrete);
-    margin:6px 2px 0;
-  }
+.brand-box{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  background:var(--lane);
+}
 
-  .strength{
-    display:flex;
-    gap:4px;
-    margin-top:8px;
-  }
-  .strength span{
-    height:3px;
-    flex:1;
-    border-radius:2px;
-    background:var(--paper-2);
-  }
+.brand span{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:1px;
+}
 
-  .terms{
-    display:flex;
-    align-items:flex-start;
-    gap:9px;
-    font-size:13px;
-    color:var(--concrete);
-    margin:6px 0 24px;
-    line-height:1.5;
-  }
-  .terms input{
-    accent-color:var(--signal-green);
-    width:15px;height:15px;
-    margin-top:2px;
-    flex:none;
-  }
-  .terms a{color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px solid var(--paper-2);}
-  .terms a:hover{border-color:var(--ink);}
+.hero{
+  position:relative;
+  z-index:2;
+  max-width:360px;
+}
 
-  .btn-primary{
-    width:100%;
-    padding:13px;
-    border:none;
-    border-radius:var(--radius);
-    background:var(--ink);
-    color:var(--paper);
-    font-family:'Inter',sans-serif;
-    font-weight:600;
-    font-size:14.5px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    transition:background .15s ease, transform .1s ease;
-  }
-  .btn-primary:hover{background:#000;}
-  .btn-primary:active{transform:translateY(1px);}
-  .btn-primary:focus-visible{outline:2px solid var(--lane); outline-offset:2px;}
-  .btn-primary .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:var(--signal-green);
-  }
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--lane);
+  margin-bottom:14px;
+}
 
-  .divider{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin:26px 0;
-    color:var(--concrete);
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:0.06em;
-  }
-  .divider::before, .divider::after{
-    content:"";
-    flex:1;
-    height:1px;
-    background:var(--paper-2);
-  }
+.hero h1{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:50px;
+  line-height:1.02;
+  margin-bottom:18px;
+}
 
-  .footer-note{
-    text-align:center;
-    font-size:13.5px;
-    color:var(--concrete);
-  }
-  .footer-note a{
-    color:var(--ink);
-    font-weight:600;
-    text-decoration:none;
-    border-bottom:1px solid var(--paper-2);
-  }
-  .footer-note a:hover{border-color:var(--ink);}
+.hero p{
+  color:#B4B8BE;
+  line-height:1.6;
+  font-size:15px;
+}
 
-  a:focus-visible, input:focus-visible, button:focus-visible{
-    outline:2px solid var(--lane);
-    outline-offset:2px;
-  }
+.features{
+  position:relative;
+  z-index:2;
+  border-top:1px solid rgba(255,255,255,0.12);
+  padding-top:22px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
 
-  @media (max-width: 860px){
-    body{flex-direction:column;}
-    .road-panel{flex:0 0 auto; min-height:260px; padding:32px 28px;}
-    .road-headline{font-size:32px;}
-    .form-panel{padding:32px 20px;}
-    .field-row{grid-template-columns:1fr;}
-  }
+.features div{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#C7CBD1;
+  font-size:14px;
+}
+
+.features span{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--signal-green);
+  flex:none;
+}
+
+.right{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 24px;
+}
+
+.card{
+  width:100%;
+  max-width:420px;
+}
+
+.card .mini{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--concrete);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+
+.card h2{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:34px;
+  margin-bottom:8px;
+}
+
+.card p{
+  color:var(--concrete);
+  margin-bottom:26px;
+  line-height:1.5;
+}
+
+.flash{
+  background:#fff3cd;
+  color:#856404;
+  border:1px solid #ffe69c;
+  padding:12px 14px;
+  border-radius:10px;
+  margin-bottom:18px;
+  font-size:14px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.field{
+  margin-bottom:18px;
+}
+
+.field label{
+  display:block;
+  margin-bottom:8px;
+  font-size:12px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.input{
+  background:white;
+  border:1.5px solid var(--paper-2);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  width:100%;
+  font-size:14px;
+  outline:none;
+  transition:0.2s;
+}
+
+.input:focus{
+  border-color:var(--ink);
+  box-shadow:0 0 0 3px rgba(27,29,31,0.08);
+}
+
+.terms{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:13px;
+  color:var(--concrete);
+  margin:6px 0 24px;
+  line-height:1.5;
+}
+
+.terms input{
+  margin-top:3px;
+}
+
+.terms a{
+  color:var(--ink);
+  text-decoration:none;
+  font-weight:600;
+}
+
+.btn{
+  width:100%;
+  border:none;
+  background:var(--ink);
+  color:white;
+  padding:14px;
+  border-radius:var(--radius);
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.btn:hover{
+  background:black;
+}
+
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:26px 0;
+  color:var(--concrete);
+  font-size:12px;
+  text-transform:uppercase;
+}
+
+.divider::before,
+.divider::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:var(--paper-2);
+}
+
+.footer{
+  text-align:center;
+  font-size:14px;
+  color:var(--concrete);
+}
+
+.footer a{
+  color:var(--ink);
+  text-decoration:none;
+  font-weight:600;
+}
+
+@media(max-width:900px){
+  body{flex-direction:column;}
+  .left{width:100%;min-height:280px;}
+  .hero h1{font-size:40px;}
+  .row{grid-template-columns:1fr;}
+}
 </style>
 </head>
+
 <body>
 
-  <!-- LEFT: signature road panel -->
-  <section class="road-panel">
-    <div class="road" aria-hidden="true">
-      <div class="lane-line"></div>
-      <div class="flow-dot" style="left:calc(50% - 26px); animation-delay:0s;"></div>
-      <div class="flow-dot" style="left:calc(50% - 26px); animation-delay:0.8s;"></div>
-      <div class="flow-dot" style="left:calc(50% + 20px); animation-delay:1.4s;"></div>
-      <div class="flow-dot" style="left:calc(50% + 20px); animation-delay:0.4s;"></div>
-    </div>
+<div class="left">
+  <a href="/" class="brand">
+    <div class="brand-box"></div>
+    <span>FlowCast</span>
+  </a>
 
-    <a class="brand" href="index.html" style="text-decoration:none; color:inherit;">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4M16 12h4M10 12h4" stroke="#1B1D1F" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </span>
-      <span class="brand-name">FlowCast</span>
-    </a>
+  <div class="hero">
+    <div class="eyebrow">Traffic flow prediction</div>
+    <h1>Set up your network access.</h1>
+    <p>
+      Create an account to start forecasting congestion,
+      monitoring live traffic, and sharing alerts with your team.
+    </p>
+  </div>
 
-    <div class="road-copy">
-      <p class="road-eyebrow">Traffic flow prediction</p>
-      <h1 class="road-headline">Set up your<br>network access.</h1>
-      <p class="road-sub">Create an account to start forecasting congestion across your corridors.</p>
-    </div>
+  <div class="features">
+    <div><span></span> Live sensor feeds</div>
+    <div><span></span> 60-minute forecasts</div>
+    <div><span></span> Shareable congestion alerts</div>
+  </div>
+</div>
 
-    <ul class="checklist">
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>Live sensor feeds</strong> from every monitored intersection</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>60-minute forecasts</strong> refreshed every 5 minutes</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><strong>Shareable alerts</strong> for your whole team</span>
-      </li>
-    </ul>
-  </section>
+<div class="right">
+  <div class="card">
 
-  <!-- RIGHT: sign-up form -->
-  <section class="form-panel">
-    <div class="card">
-      <p class="card-eyebrow">New access request</p>
-      <h1>Create your account</h1>
-      <p class="sub">Takes about a minute. You'll verify your work email next.</p>
+    <div class="mini">New access request</div>
+    <h2>Create your account</h2>
+    <p>Takes about a minute. You can sign in immediately after registration.</p>
 
-      <form id="signup-form" novalidate>
-        <div class="field-row">
-          <div class="field">
-            <label for="first-name">First name</label>
-            <div class="input-wrap">
-              <input id="first-name" name="first-name" type="text" placeholder="Asha" autocomplete="given-name" required>
-            </div>
-          </div>
-          <div class="field">
-            <label for="last-name">Last name</label>
-            <div class="input-wrap">
-              <input id="last-name" name="last-name" type="text" placeholder="Rao" autocomplete="family-name" required>
-            </div>
-          </div>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/sign-up">
+
+      <div class="row">
+        <div class="field">
+          <label>First name</label>
+          <input class="input" type="text" name="first_name" placeholder="Asha" required>
         </div>
 
         <div class="field">
-          <label for="email">Work email</label>
-          <div class="input-wrap">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3z" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 7l9 6 9-6" stroke-width="1.7" stroke-linejoin="round"/></svg>
-            <input id="email" name="email" type="email" placeholder="you@cityworks.gov" autocomplete="email" required>
-          </div>
+          <label>Last name</label>
+          <input class="input" type="text" name="last_name" placeholder="Rao" required>
         </div>
+      </div>
 
-        <div class="field">
-          <label for="password">Create passcode</label>
-          <div class="input-wrap">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="1.5" stroke-width="1.7"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-width="1.7"/></svg>
-            <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
-            <button type="button" class="toggle-visibility" id="toggle-pw" aria-label="Show passcode">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke-width="1.7"/></svg>
-            </button>
-          </div>
-          <div class="strength" id="strength" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <p class="hint">Use 8+ characters with a number and a symbol.</p>
-        </div>
+      <div class="field">
+        <label>Email</label>
+        <input class="input" type="email" name="email" placeholder="you@example.com" required>
+      </div>
 
-        <label class="terms">
-          <input type="checkbox" name="terms" required>
-          <span>I agree to the <a href="#">terms of service</a> and <a href="#">data policy</a>.</span>
-        </label>
+      <div class="field">
+        <label>Password</label>
+        <input class="input" type="password" name="password" placeholder="Create a strong password" minlength="8" required>
+      </div>
 
-        <button type="submit" class="btn-primary">
-          <span class="dot" aria-hidden="true"></span>
-          Create account
-        </button>
-      </form>
+      <label class="terms">
+        <input type="checkbox" required>
+        <span>I agree to the Terms of Service and Privacy Policy.</span>
+      </label>
 
-      <div class="divider">or</div>
+      <button class="btn" type="submit">Create account</button>
 
-      <p class="footer-note">Already have access? <a href="sign_in.html">Sign in</a></p>
+    </form>
+
+    <div class="divider">or</div>
+
+    <div class="footer">
+      Already have an account?
+      <a href="/sign-in">Sign in</a>
     </div>
-  </section>
 
-  <script>
-    const pwInput = document.getElementById('password');
-    const toggle = document.getElementById('toggle-pw');
-    toggle.addEventListener('click', () => {
-      const isHidden = pwInput.type === 'password';
-      pwInput.type = isHidden ? 'text' : 'password';
-      toggle.setAttribute('aria-label', isHidden ? 'Hide passcode' : 'Show passcode');
-    });
+  </div>
+</div>
 
-    const bars = document.querySelectorAll('#strength span');
-    const colors = ['#EB5757', '#F2C94C', '#F2C94C', '#2ECC71'];
-    pwInput.addEventListener('input', () => {
-      const v = pwInput.value;
-      let score = 0;
-      if (v.length >= 8) score++;
-      if (/[0-9]/.test(v)) score++;
-      if (/[^A-Za-z0-9]/.test(v)) score++;
-      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
-      bars.forEach((bar, i) => {
-        bar.style.background = i < score ? colors[score - 1] : '#ECEDEF';
-      });
-    });
-
-    document.getElementById('signup-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      // Wire this up to your auth endpoint.
-      console.log('Sign-up submitted');
-    });
-  </script>
 </body>
 </html>
